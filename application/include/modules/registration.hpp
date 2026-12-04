@@ -7,20 +7,27 @@
 #include "../data_structures/flight_hash_table.hpp"
 
 #include <iostream>
-#include <vector>
 #include <string>
+using namespace std;
 
 class Registration {
 private:
     FlightLinkedList flights;
     FlightHashTable flightIndex;
-    std::vector<Crew> crewMembers;
+    
+    Crew* crewMembers;
+    int crewCount;
+    int crewCapacity;
 
 public:
-    bool addFlight(Flight* flight);
-    bool removeFlight(const std::string& callsign);
 
-    Flight* findFlight(const std::string& callsign);
+    Registration();
+    ~Registration();
+
+    bool addFlight(Flight* flight);
+    bool removeFlight(const string& callsign);
+
+    Flight* findFlight(const string& callsign);
 
     void updateAllFlights();
     void displayAllFlights() const;

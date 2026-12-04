@@ -4,36 +4,43 @@
 #include "../models/flight.hpp"
 #include <iostream>
 #include <string>
+using namespace std;
 
-class BSTflight {
+class BSTflight
+{
 private:
-
     // Each node stores a pointer to a Flight object.
-    struct BSTNode {
-        Flight* flight;
-        BSTNode* left;
-        BSTNode* right;
+    struct BSTNode
+    {
+        Flight *flight;
+        BSTNode *left;
+        BSTNode *right;
 
-        BSTNode(Flight* data) {
+        BSTNode(Flight *data)
+        {
             flight = data;
             left = nullptr;
             right = nullptr;
         }
     };
 
-    BSTNode* root;
+    BSTNode *root;
 
     // Recursively inserts a new node at its correct position.
-    BSTNode* insertNode(BSTNode* node, Flight* flight) {
+    BSTNode *insertNode(BSTNode *node, Flight *flight)
+    {
 
-        if (node == nullptr) {
+        if (node == nullptr)
+        {
             return new BSTNode(flight);
         }
 
-        if (flight->callsign < node->flight->callsign) {
+        if (flight->callsign < node->flight->callsign)
+        {
             node->left = insertNode(node->left, flight);
         }
-        else if (flight->callsign > node->flight->callsign) {
+        else if (flight->callsign > node->flight->callsign)
+        {
             node->right = insertNode(node->right, flight);
         }
 
@@ -41,17 +48,21 @@ private:
     }
 
     // Recursively searches for a callsign.
-    Flight* searchNode(BSTNode* node, const std::string& callsign) const {
+    Flight *searchNode(BSTNode *node, const string &callsign) const
+    {
 
-        if (node == nullptr) {
+        if (node == nullptr)
+        {
             return nullptr;
         }
 
-        if (callsign == node->flight->callsign) {
+        if (callsign == node->flight->callsign)
+        {
             return node->flight;
         }
 
-        if (callsign < node->flight->callsign) {
+        if (callsign < node->flight->callsign)
+        {
             return searchNode(node->left, callsign);
         }
 
@@ -59,31 +70,36 @@ private:
     }
 
     // Left -> Root -> Right gives alphabetical order.
-    void inorder(BSTNode* node) const {
+    void inorder(BSTNode *node) const
+    {
 
-        if (node == nullptr) {
+        if (node == nullptr)
+        {
             return;
         }
 
         inorder(node->left);
 
-        std::cout << "Callsign: "
-                  << node->flight->callsign << '\n';
+        cout << "Callsign: "
+             << node->flight->callsign << '\n';
 
         inorder(node->right);
     }
 
     // Calculates tree height recursively.
-    int calculateHeight(BSTNode* node) const {
+    int calculateHeight(BSTNode *node) const
+    {
 
-        if (node == nullptr) {
+        if (node == nullptr)
+        {
             return 0;
         }
 
         int leftHeight = calculateHeight(node->left);
         int rightHeight = calculateHeight(node->right);
 
-        if (leftHeight > rightHeight) {
+        if (leftHeight > rightHeight)
+        {
             return leftHeight + 1;
         }
 
@@ -91,9 +107,11 @@ private:
     }
 
     // Deletes tree nodes using postorder traversal.
-    void destroy(BSTNode* node) {
+    void destroy(BSTNode *node)
+    {
 
-        if (node == nullptr) {
+        if (node == nullptr)
+        {
             return;
         }
 
@@ -105,31 +123,99 @@ private:
         delete node;
     }
 
-public:
+    // Finds the smallest node in a subtree.
+    BSTNode *findMin(BSTNode *node)
+    {
 
+        while (node->left != nullptr)
+        {
+            node = node->left;
+        }
+
+        return node;
+    }
+
+    // Recursively removes a node using its callsign.
+    BSTNode *removeNode(BSTNode *node, const string &callsign)
+    {
+
+        if (node == nullptr)
+        {
+            return nullptr;
+        }
+
+        if (callsign < node->flight->callsign)
+        {
+            node->left = removeNode(node->left, callsign);
+        }
+        else if (callsign > node->flight->callsign)
+        {
+            node->right = removeNode(node->right, callsign);
+        }
+        else
+        {
+
+            // Case 1: No children
+            if (node->left == nullptr && node->right == nullptr)
+            {
+                delete node;
+                return nullptr;
+            }
+
+            // Case 2: Only right child
+            if (node->left == nullptr)
+            {
+                BSTNode *temp = node->right;
+                delete node;
+                return temp;
+            }
+
+            // Case 2: Only left child
+            if (node->right == nullptr)
+            {
+                BSTNode *temp = node->left;
+                delete node;
+                return temp;
+            }
+
+            // Case 3: Two children
+            BSTNode *successor = findMin(node->right);
+
+            node->flight = successor->flight;
+
+            node->right = removeNode(
+                node->right,
+                successor->flight->callsign);
+        }
+
+        return node;
+    }
+
+public:
     // Initializes an empty BST.
-    BSTflight() {
+    BSTflight()
+    {
         root = nullptr;
     }
 
-    // Prevents copying because the tree manages dynamic nodes.
-    BSTflight(const BSTflight&) = delete;
-    BSTflight& operator=(const BSTflight&) = delete;
-
     // Automatically releases all BST nodes.
-    ~BSTflight() {
+    ~BSTflight()
+    {
         destroyTree();
     }
 
     // Inserts a flight into the BST.
     // Returns false for nullptr or duplicate callsigns.
-    bool insert(Flight* flight) {
+    bool insert(Flight *flight)
+    {
 
-        if (flight == nullptr) {
+        if (flight == nullptr)
+        {
             return false;
         }
 
-        if (search(flight->callsign) != nullptr) {
+        if (search(flight->callsign) != nullptr)
+        {
             return false;
         }
 
@@ -139,31 +225,50 @@ public:
     }
 
     // Searches for a flight using its callsign.
-    Flight* search(const std::string& callsign) const {
+    Flight *search(const string &callsign) const
+    {
         return searchNode(root, callsign);
     }
 
-    // Prints all flights in alphabetical callsign order.
-    void inorderTraversal() const {
+    // Removes a flight from the BST using its callsign.
+    bool remove(const string &callsign)
+    {
 
-        if (root == nullptr) {
-            std::cout << "BST is empty.\n";
+        if (search(callsign) == nullptr)
+        {
+            return false;
+        }
+
+        root = removeNode(root, callsign);
+
+        return true;
+    }
+
+    // Prints all flights in alphabetical callsign order.
+    void inorderTraversal() const
+    {
+
+        if (root == nullptr)
+        {
+            cout << "BST is empty.\n";
             return;
         }
 
-        std::cout << "\nFlight Manifest (Alphabetical Order)\n";
-        std::cout << "-------------------------------------\n";
+        cout << "\nFlight Manifest (Alphabetical Order)\n";
+        cout << "-------------------------------------\n";
 
         inorder(root);
     }
 
     // Returns the height of the BST.
-    int height() const {
+    int height() const
+    {
         return calculateHeight(root);
     }
 
     // Deletes all dynamically allocated BST nodes.
-    void destroyTree() {
+    void destroyTree()
+    {
 
         destroy(root);
 

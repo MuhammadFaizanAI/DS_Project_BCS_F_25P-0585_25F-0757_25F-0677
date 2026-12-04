@@ -1,5 +1,6 @@
 
 #include "../../include/modules/flight_manifest.hpp"
+using namespace std;
 
 // Inserts a flight into the BST.
 bool FlightManifest::insert(Flight* flight) {
@@ -7,7 +8,7 @@ bool FlightManifest::insert(Flight* flight) {
 }
 
 // Searches for a flight using its callsign.
-Flight* FlightManifest::search(const std::string& callsign) const {
+Flight* FlightManifest::search(const string& callsign) const {
     return flightTree.search(callsign);
 }
 
