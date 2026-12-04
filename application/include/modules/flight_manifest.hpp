@@ -4,6 +4,7 @@
 #include "../models/flight.hpp"
 #include "../data_structures/bst_flight.hpp"
 #include <string>
+using namespace std;
 
 class FlightManifest {
 private:
@@ -16,7 +17,7 @@ public:
     bool insert(Flight* flight);
 
     // Searches for a flight by callsign.
-    Flight* search(const std::string& callsign) const;
+    Flight* search(const string& callsign) const;
 
     // Displays flights alphabetically.
     void inorderTraversal() const;

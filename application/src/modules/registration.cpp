@@ -1,13 +1,16 @@
 
 
 #include "../../include/modules/registration.hpp"
+using namespace std;
+
+Registration::Registration(){
+    crewCount = 0;
+    crewCapacity = 50;
+    crewMembers = new Crew[crewCapacity]; 
+}
 
 bool Registration::addFlight(Flight* flight) {
     if (flight == nullptr)
-        return false;
-
-    // Prevent duplicate callsigns
-    if (flightIndex.find(flight->callsign) != nullptr)
         return false;
 
     // Insert into hash table first
@@ -20,26 +23,26 @@ bool Registration::addFlight(Flight* flight) {
     return true;
 }
 
-bool Registration::removeFlight(const std::string& callsign) {
-    // Find the flight
-    Flight* flight = flightIndex.find(callsign);
+bool Registration::removeFlight(const string& callsign) {
 
-    if (flight == nullptr)
-        return false;
-
-    // Remove its hash table entry
-    flightIndex.remove(callsign);
-
-    // Remove it from the linked list
+    // Remove from linked list and get the Flight pointer
     Flight* removed = flights.removeFlight(callsign);
 
-    // Delete the dynamically allocated node
+    if (removed == nullptr)
+        return false;
+
+    // Remove from hash table
+    if (!flightIndex.remove(callsign)) {
+        return false;
+    }
+
+    // Delete dynamically allocated Flight object
     delete removed;
 
     return true;
 }
 
-Flight* Registration::findFlight(const std::string& callsign) {
+Flight* Registration::findFlight(const string& callsign) {
     return flightIndex.find(callsign);
 }
 
@@ -52,20 +55,28 @@ void Registration::displayAllFlights() const {
 }
 
 void Registration::addCrew(const Crew& crew) {
-    crewMembers.push_back(crew);
+    if (crewCount >= crewCapacity)
+        return;
+
+    crewMembers[crewCount++] = crew;
 }
 
 void Registration::displayAllCrew() const {
-    for (const Crew& crew : crewMembers) {
-        std::cout << "\nEmployee ID: " << crew.employeeID;
-        std::cout << "\nName: " << crew.name;
-        std::cout << "\nRole: " << crew.role;
-        std::cout << "\nAssigned Flight: "
+    for (int i = 0; i < crewCount; i++) {
+        Crew& crew = crewMembers[i];
+        cout << "\nEmployee ID: " << crew.employeeID;
+        cout << "\nName: " << crew.name;
+        cout << "\nRole: " << crew.role;
+        cout << "\nAssigned Flight: "
                   << crew.assignedCallsign;
-        std::cout << "\n------------------------";
+        cout << "\n------------------------";
     }
 }
 
 void Registration::displayHashStats() const {
     flightIndex.displayStats();
+}
+
+Registration::~Registration() {
+    delete[] crewMembers;
 }
