@@ -1,4 +1,3 @@
-
 From|To|WeightTicks
 Control Tower|Runway 12 (West)|2
 Control Tower|Air Segment (North)|2
