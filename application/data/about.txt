@@ -13,4 +13,40 @@ Student 3: Hassan Muaviya  | 25F-0677
 Course: CL2001 - Data Structures Lab
 Section: CS - 3 E/F
 Semester: Fall 2026
+
+--------------------------------------------------------
+ABOUT THE PROJECT
+
+MayDay-404 is a console-based Air Traffic Control (ATC)
+simulation game in which the player manages aircraft
+movements and handles different air emergencies.
+
+The airspace faces several critical situations, including
+aircraft hijackings, cyber attacks, fuel emergencies,
+missing flights, and hostile military aircraft.
+
+The player takes the role of the Chief Routing Officer
+(CRO) of BlackBox Airlines. The main objective is to
+manage flights, coordinate safe landings, respond to
+emergencies, and maintain airspace security.
+
+The simulation runs for a maximum of 30 ticks. The
+player must make effective decisions while managing
+limited actions and maintaining credibility.
+
+--------------------------------------------------------
+DATA STRUCTURES USED
+
+- Singly Linked List
+- Hash Table (Linear Probing)
+- Queue
+- Min-Heap
+- Doubly Linked List
+- Stack
+- Binary Search Tree (BST)
+- AVL Tree
+- Graph (Adjacency List and Matrix)
+
+--------------------------------------------------------
+Good luck, CRO!
 ======================================
