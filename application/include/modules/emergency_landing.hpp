@@ -1,5 +1,6 @@
 #ifndef EMERGENCY_DISPATCH
-#define EMERGENCY_DISPACH
+#define EMERGENCY_DISPATCH
+
 #include"../data_structures/flight_linked_list.hpp"
 #include"../data_structures/normal_queue.hpp"
 #include"../data_structures/emergency_heap.hpp"
