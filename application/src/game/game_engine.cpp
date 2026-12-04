@@ -30,7 +30,8 @@ GameEngine::GameEngine()
 // LOAD ALL REQUIRED DATA
 // --------------------------------------------------
 
-bool GameEngine::loadGameData() {
+bool GameEngine::loadGameData()
+{
 
     cout << "\nLoading MayDay-404 data...\n";
 
@@ -53,54 +54,59 @@ bool GameEngine::loadGameData() {
             "data/scenario.txt"))
         return false;
 
-        ifstream rulesFile("data/rules.txt");
+    ifstream rulesFile("data/rules.txt");
 
-if (!rulesFile.is_open()) {
-    cout << "Cannot open rules.txt\n";
-    return false;
-}
-
-string line;
-
-while (getline(rulesFile, line)) {
-
-    size_t separator = line.find('=');
-
-    if (separator == string::npos)
-        continue;
-
-    string key = line.substr(0, separator);
-    string value = line.substr(separator + 1);
-
-    // Remove spaces from the beginning and end.
-    while (!key.empty() && key.back() == ' ')
-        key.pop_back();
-
-    while (!value.empty() && value[0] == ' ')
-        value.erase(0, 1);
-
-    try {
-        if (key == "Max Ticks")
-            maxTicks = stoi(value);
-
-        else if (key == "Starting Credibility")
-            credibility = stoi(value);
-    }
-    catch (...) {
-        cout << "Invalid rule value: " << line << '\n';
-        rulesFile.close();
+    if (!rulesFile.is_open())
+    {
+        cout << "Cannot open rules.txt\n";
         return false;
     }
-}
 
-rulesFile.close();
+    string line;
+
+    while (getline(rulesFile, line))
+    {
+
+        size_t separator = line.find('=');
+
+        if (separator == string::npos)
+            continue;
+
+        string key = line.substr(0, separator);
+        string value = line.substr(separator + 1);
+
+        // Remove spaces from the beginning and end.
+        while (!key.empty() && key.back() == ' ')
+            key.pop_back();
+
+        while (!value.empty() && value[0] == ' ')
+            value.erase(0, 1);
+
+        try
+        {
+            if (key == "Max Ticks")
+                maxTicks = stoi(value);
+
+            else if (key == "Starting Credibility")
+                credibility = stoi(value);
+        }
+        catch (...)
+        {
+            cout << "Invalid rule value: " << line << '\n';
+            rulesFile.close();
+            return false;
+        }
+    }
+
+    rulesFile.close();
 
     // Insert the already registered flights into both trees
     // and place them in the appropriate landing structure.
 
-    Flight* current = registry.getFirstFlight();
+    Flight *current = registry.getFirstFlight();
 
-    while (current != nullptr) {
+    while (current != nullptr)
+    {
 
         bst.insert(current);
         avl.insert(current);
@@ -122,7 +128,8 @@ rulesFile.close();
 // DISPLAY GAME MENU
 // --------------------------------------------------
 
-void GameEngine::displayMenu() const {
+void GameEngine::displayMenu() const
+{
 
     cout << "\n========== MAYDAY-404 ==========\n";
     cout << "Tick: " << currentTick
@@ -159,7 +166,8 @@ void GameEngine::displayMenu() const {
 // DISPLAY STATUS
 // --------------------------------------------------
 
-void GameEngine::displayStatus() const {
+void GameEngine::displayStatus() const
+{
 
     cout << "\n========== CURRENT STATUS ==========\n";
 
@@ -177,18 +185,21 @@ void GameEngine::displayStatus() const {
 // DISPLAY FLIGHTS
 // --------------------------------------------------
 
-void GameEngine::displayFlights() const {
+void GameEngine::displayFlights() const
+{
 
     cout << "\n========== ACTIVE FLIGHTS ==========\n";
 
-    Flight* current = registry.getFirstFlight();
+    Flight *current = registry.getFirstFlight();
 
-    if (current == nullptr) {
+    if (current == nullptr)
+    {
         cout << "No active flights.\n";
         return;
     }
 
-    while (current != nullptr) {
+    while (current != nullptr)
+    {
 
         cout << "\nCallsign: " << current->callsign;
         cout << "\nAircraft: " << current->aircraftType;
@@ -207,10 +218,12 @@ void GameEngine::displayFlights() const {
 // PROCESS SCENARIO EVENTS
 // --------------------------------------------------
 
-void GameEngine::processScenarioEvents() {
+void GameEngine::processScenarioEvents()
+{
 
     while (nextScenarioEvent <
-           persistence.getScenarioCount()) {
+           persistence.getScenarioCount())
+    {
 
         ScenarioEvent event =
             persistence.getScenarioEvent(nextScenarioEvent);
@@ -225,9 +238,10 @@ void GameEngine::processScenarioEvents() {
              << event.target << '\n';
 
         // Spawn a new flight.
-        if (event.type == "SPAWN") {
+        if (event.type == "SPAWN")
+        {
 
-            Flight* flight = new Flight();
+            Flight *flight = new Flight();
 
             flight->callsign = event.target;
             flight->aircraftType = event.aircraftType;
@@ -246,7 +260,8 @@ void GameEngine::processScenarioEvents() {
 
             flight->status = "ACTIVE";
 
-            if (!registry.addFlight(flight)) {
+            if (!registry.addFlight(flight))
+            {
                 delete flight;
                 cout << "Could not register spawned flight.\n";
                 continue;
@@ -264,10 +279,12 @@ void GameEngine::processScenarioEvents() {
                  << flight->callsign << '\n';
         }
 
-        else if (event.type == "HIJACK") {
-            Flight* flight = registry.findFlight(event.target);
+        else if (event.type == "HIJACK")
+        {
+            Flight *flight = registry.findFlight(event.target);
 
-            if (flight != nullptr) {
+            if (flight != nullptr)
+            {
                 flight->priorityLevel = 2;
                 flight->status = "HIJACKED";
                 hijacks++;
@@ -277,24 +294,28 @@ void GameEngine::processScenarioEvents() {
             }
         }
 
-else if (event.type == "CYBER") {
+        else if (event.type == "CYBER")
+        {
 
-    cout << "Cyber alert in sector "
-         << event.target << '\n';
+            cout << "Cyber alert in sector "
+                 << event.target << '\n';
 
-    // Disable the Control Tower connection to this sector.
-    if (graph.removeCorridor(
-            "Control Tower",
-            event.target)) {
+            // Disable the Control Tower connection to this sector.
+            if (graph.removeCorridor(
+                    "Control Tower",
+                    event.target))
+            {
 
-        cout << "Corridor disabled by cyber incident.\n";
-    }
-}
+                cout << "Corridor disabled by cyber incident.\n";
+            }
+        }
 
-        else if (event.type == "FUEL") {
-            Flight* flight = registry.findFlight(event.target);
+        else if (event.type == "FUEL")
+        {
+            Flight *flight = registry.findFlight(event.target);
 
-            if (flight != nullptr) {
+            if (flight != nullptr)
+            {
                 flight->priorityLevel = 5;
 
                 cout << "Fuel emergency for "
@@ -302,47 +323,57 @@ else if (event.type == "CYBER") {
             }
         }
 
-else if (event.type == "MISSING") {
+        else if (event.type == "MISSING")
+        {
 
-    cout << "Missing aircraft reported.\n";
-    cout << "Last known sector: "
-         << event.target << '\n';
+            cout << "Missing aircraft reported.\n";
+            cout << "Last known sector: "
+                 << event.target << '\n';
 
-    bool found = radar.searchMissingFlight(event.target);
+            bool found = radar.searchMissingFlight(event.target);
 
-    if (found) {
-        credibility += 20;
-        cout << "Credibility increased by 20.\n";
-    }
-}
+            if (found)
+            {
+                credibility += 20;
+                cout << "Credibility increased by 20.\n";
+            }
+        }
 
-        else if (event.type == "WAR") {
-            Flight* flight = registry.findFlight(event.target);
+        else if (event.type == "WAR")
+        {
+            Flight *flight = registry.findFlight(event.target);
 
-            if (flight != nullptr) {
+            if (flight != nullptr)
+            {
                 flight->priorityLevel = 1;
                 flight->status = "WAR_ALERT";
 
                 cout << "War alert for "
                      << flight->callsign << '\n';
             }
-            else {
+            else
+            {
                 cout << "War event target is not an active flight: "
                      << event.target << '\n';
             }
         }
     }
+
+    // Reorganize landing structures after all scenario priority changes.
+    landing.refreshEmergencyPriorities();
 }
 
 // --------------------------------------------------
 // PROCESS NEXT LANDING
 // --------------------------------------------------
 
-void GameEngine::processLanding() {
+void GameEngine::processLanding()
+{
 
-    Flight* flight = landing.processNextLanding();
+    Flight *flight = landing.processNextLanding();
 
-    if (flight == nullptr) {
+    if (flight == nullptr)
+    {
         cout << "No pending arrivals.\n";
         return;
     }
@@ -360,7 +391,8 @@ void GameEngine::processLanding() {
     avl.remove(callsign);
 
     // Registration owns and deletes the Flight object.
-    if (registry.removeFlight(callsign)) {
+    if (registry.removeFlight(callsign))
+    {
 
         flightsLanded++;
         credibility += 2;
@@ -374,16 +406,18 @@ void GameEngine::processLanding() {
 // SEARCH FLIGHT
 // --------------------------------------------------
 
-void GameEngine::searchFlight() {
+void GameEngine::searchFlight()
+{
 
     string callsign;
 
     cout << "Enter callsign: ";
     cin >> callsign;
 
-    Flight* flight = registry.findFlight(callsign);
+    Flight *flight = registry.findFlight(callsign);
 
-    if (flight == nullptr) {
+    if (flight == nullptr)
+    {
         cout << "Flight not found.\n";
         return;
     }
@@ -400,7 +434,8 @@ void GameEngine::searchFlight() {
 // FASTEST ROUTE
 // --------------------------------------------------
 
-void GameEngine::findRoute() {
+void GameEngine::findRoute()
+{
 
     string source;
     string destination;
@@ -422,17 +457,18 @@ void GameEngine::findRoute() {
         destination,
         path,
         pathLength,
-        totalTime
-    );
+        totalTime);
 
-    if (!found) {
+    if (!found)
+    {
         cout << "No route found.\n";
         return;
     }
 
     cout << "\nFastest route:\n";
 
-    for (int i = 0; i < pathLength; i++) {
+    for (int i = 0; i < pathLength; i++)
+    {
         cout << path[i];
 
         if (i < pathLength - 1)
@@ -447,17 +483,19 @@ void GameEngine::findRoute() {
 // HANDLE HIJACK
 // --------------------------------------------------
 
-void GameEngine::handleHijack() {
+void GameEngine::handleHijack()
+{
 
     string callsign;
 
     cout << "Enter hijacked flight callsign: ";
     cin >> callsign;
 
-    Flight* flight = registry.findFlight(callsign);
+    Flight *flight = registry.findFlight(callsign);
 
     if (flight == nullptr ||
-        flight->status != "HIJACKED") {
+        flight->status != "HIJACKED")
+    {
 
         cout << "No active hijack for this flight.\n";
         return;
@@ -467,7 +505,6 @@ void GameEngine::handleHijack() {
     flight->priorityLevel = 9;
 
     landing.refreshEmergencyPriorities();
-
 
     credibility += 20;
 
@@ -479,7 +516,8 @@ void GameEngine::handleHijack() {
 // HANDLE CYBER INCIDENT
 // --------------------------------------------------
 
-void GameEngine::handleCyber() {
+void GameEngine::handleCyber()
+{
 
     string from;
     string to;
@@ -500,14 +538,16 @@ void GameEngine::handleCyber() {
     cout << "Enter corridor travel weight: ";
     cin >> weight;
 
-    if (graph.addCorridor(from, to, weight)) {
+    if (graph.addCorridor(from, to, weight))
+    {
         credibility += 15;
 
         cout << "Cyber incident countered.\n";
         cout << "Corridor restored.\n";
         cout << "Credibility +15.\n";
     }
-    else {
+    else
+    {
         cout << "Could not restore corridor.\n";
     }
 }
@@ -516,9 +556,11 @@ void GameEngine::handleCyber() {
 // ADVANCE SIMULATION TICK
 // --------------------------------------------------
 
-void GameEngine::advanceTick() {
+void GameEngine::advanceTick()
+{
 
-    if (currentTick >= maxTicks) {
+    if (currentTick >= maxTicks)
+    {
         gameOver = true;
         won = true;
         return;
@@ -533,15 +575,17 @@ void GameEngine::advanceTick() {
     processScenarioEvents();
 
     // Update fuel for every active flight.
-    Flight* current = registry.getFirstFlight();
+    Flight *current = registry.getFirstFlight();
 
-    while (current != nullptr) {
+    while (current != nullptr)
+    {
 
         if (current->fuelRemaining > 0)
             current->fuelRemaining--;
 
         if (current->fuelRemaining == 0 &&
-            current->status != "CRASHED") {
+            current->status != "CRASHED")
+        {
 
             current->status = "CRASHED";
 
@@ -557,18 +601,21 @@ void GameEngine::advanceTick() {
         current = current->next;
     }
 
-    if (credibility <= 0) {
+    if (credibility <= 0)
+    {
         credibility = 0;
         gameOver = true;
         won = false;
     }
 
-    if (crashes > 0) {
+    if (crashes > 0)
+    {
         gameOver = true;
         won = false;
     }
 
-    if (currentTick >= maxTicks && !gameOver) {
+    if (currentTick >= maxTicks && !gameOver)
+    {
         gameOver = true;
         won = true;
     }
@@ -580,7 +627,8 @@ void GameEngine::advanceTick() {
 // FINISH GAME
 // --------------------------------------------------
 
-void GameEngine::finishGame() {
+void GameEngine::finishGame()
+{
 
     cout << "\n========== GAME OVER ==========\n";
 
@@ -599,8 +647,7 @@ void GameEngine::finishGame() {
         currentTick,
         crashes,
         hijacks,
-        breaches
-    );
+        breaches);
 
     cout << "Result saved to leaderboard.txt.\n";
 }
@@ -609,7 +656,8 @@ void GameEngine::finishGame() {
 // MAIN GAME LOOP
 // --------------------------------------------------
 
-void GameEngine::run() {
+void GameEngine::run()
+{
 
     cout << "\n================================\n";
     cout << "          MAYDAY-404\n";
@@ -622,19 +670,22 @@ void GameEngine::run() {
     if (commander.empty())
         commander = "Unknown";
 
-    if (!loadGameData()) {
+    if (!loadGameData())
+    {
         cout << "Could not load game data.\n";
         return;
     }
 
-    while (!gameOver) {
+    while (!gameOver)
+    {
 
         displayMenu();
 
         int choice;
         cin >> choice;
 
-        switch (choice) {
+        switch (choice)
+        {
 
         case 1:
             displayFlights();
@@ -736,7 +787,8 @@ void GameEngine::run() {
             cout << "Invalid option.\n";
             credibility -= 5;
 
-            if (credibility <= 0) {
+            if (credibility <= 0)
+            {
                 credibility = 0;
                 gameOver = true;
                 won = false;
