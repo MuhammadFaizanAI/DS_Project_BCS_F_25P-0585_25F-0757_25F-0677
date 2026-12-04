@@ -5,7 +5,10 @@
 bool FlightIndex::insert(Flight* flight) {
     return avlTree.insert(flight);
 }
-
+// Removes a flight from the AVL tree.
+bool FlightIndex::remove(const std::string& callsign) {
+    return avlTree.remove(callsign);
+}
 // Searches for a flight by callsign.
 Flight* FlightIndex::search(const std::string& callsign) const {
     return avlTree.search(callsign);
