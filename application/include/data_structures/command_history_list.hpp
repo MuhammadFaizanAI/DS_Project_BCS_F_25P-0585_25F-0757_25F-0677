@@ -103,7 +103,7 @@ public:
     }
 
     // Release all dynamically allocated nodes
-    ~CommandHistoryList() {
+    void clear() {
         HistoryNode* current = head;
 
         while (current != nullptr) {
@@ -115,6 +115,10 @@ public:
         head = nullptr;
         tail = nullptr;
         length = 0;
+    }
+
+    ~CommandHistoryList() {
+        clear();
     }
 
     // Prevent shallow copying

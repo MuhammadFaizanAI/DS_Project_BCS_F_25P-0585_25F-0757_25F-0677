@@ -14,15 +14,15 @@ private:
     UndoStack undoStack;
     UndoStack redoStack;
 
-    // Capture the current state of a flight
-    FlightState captureState(const Flight* flight) const;
-
     // Restore a saved state
     void restoreState(Flight* flight,
                       const FlightState& state);
 
 public:
     CommandHistory();
+
+    // Capture the current state of a flight
+    FlightState captureState(const Flight* flight) const;
 
     // Record a CRO command
     void logCommand(const std::string& action,
@@ -43,6 +43,8 @@ public:
 
     // Display latest command
     void displayLastCommand() const;
+
+    void clear();
 
     ~CommandHistory() = default;
 

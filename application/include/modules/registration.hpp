@@ -19,10 +19,15 @@ private:
     int crewCount;
     int crewCapacity;
 
+    void resizeCrew();
+
 public:
 
     Registration();
     ~Registration();
+
+    Registration(const Registration&) = delete;
+    Registration& operator=(const Registration&) = delete;
 
     bool addFlight(Flight* flight);
     bool removeFlight(const string& callsign);
@@ -36,6 +41,8 @@ public:
     void displayAllCrew() const;
 
     Flight* getFirstFlight() const;
+    int getFlightCount() const;
 
     void displayHashStats() const;
+    void clear();
 };

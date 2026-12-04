@@ -16,6 +16,9 @@ public:
     // Inserts a flight into the manifest.
     bool insert(Flight* flight);
 
+    // Removes a flight from the manifest by callsign.
+    bool remove(const string& callsign);
+
     // Searches for a flight by callsign.
     Flight* search(const string& callsign) const;
 

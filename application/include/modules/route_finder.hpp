@@ -48,7 +48,14 @@ public:
         const std::string& destination,
         std::string* path,
         int& pathLength,
-        int& totalTravelTime
+        int& totalTravelTime,
+        int maxPathLength = 100
+    ) const;
+
+    void printRoute(
+        const std::string* path,
+        int pathLength,
+        int totalTravelTime
     ) const;
 };
 

@@ -19,8 +19,14 @@ struct HeapNode {
 
     HeapNode(Flight* f) {
         flight = f;
-        priority = f->priorityLevel;
-        arrivalTick = f->arrivalTick;
+        if (f != nullptr) {
+            priority = f->priorityLevel;
+            arrivalTick = f->arrivalTick;
+        }
+        else {
+            priority = 999;
+            arrivalTick = 999999;
+        }
     }
 
     // Two-field comparison: priority first, then earliest arrivalTick
@@ -43,6 +49,18 @@ private:
     int parent(int i) const { return i / 2; }
     int leftChild(int i) const { return 2 * i; }
     int rightChild(int i) const { return 2 * i + 1; }
+
+    // Resize heap storage when full
+    void resize() {
+        int newCapacity = (capacity > 0) ? capacity * 2 : 16;
+        T* newArr = new T[newCapacity + 1];
+        for (int i = 1; i <= heapSize; i++) {
+            newArr[i] = arr[i];
+        }
+        delete[] arr;
+        arr = newArr;
+        capacity = newCapacity;
+    }
 
     // Move element up to restore min-heap property
     void percolateUp(int i) {
@@ -77,10 +95,13 @@ private:
 
 public:
     MinHeap(int cap = 100) {
-        capacity = cap;
+        capacity = (cap < 1) ? 1 : cap;
         heapSize = 0;
         arr = new T[capacity + 1];
     }
+
+    MinHeap(const MinHeap&) = delete;
+    MinHeap& operator=(const MinHeap&) = delete;
 
     ~MinHeap() {
         delete[] arr;
@@ -94,11 +115,14 @@ public:
         return heapSize;
     }
 
+    void clear() {
+        heapSize = 0;
+    }
+
     // Insert new element into heap
     void insert(T val) {
         if (heapSize == capacity) {
-            cout << "[Warning] Emergency Heap is full!" << endl;
-            return;
+            resize();
         }
         heapSize++;
         arr[heapSize] = val;

@@ -66,16 +66,35 @@ void Registration::displayAllFlights() const
     flights.displayAllFlights();
 }
 
+void Registration::resizeCrew()
+{
+    int newCapacity = crewCapacity * 2;
+    Crew *newCrew = new Crew[newCapacity];
+
+    for (int i = 0; i < crewCount; i++)
+        newCrew[i] = crewMembers[i];
+
+    delete[] crewMembers;
+    crewMembers = newCrew;
+    crewCapacity = newCapacity;
+}
+
 void Registration::addCrew(const Crew &crew)
 {
     if (crewCount >= crewCapacity)
-        return;
+        resizeCrew();
 
     crewMembers[crewCount++] = crew;
 }
 
 void Registration::displayAllCrew() const
 {
+    if (crewCount == 0)
+    {
+        cout << "\nNo crew members registered.\n";
+        return;
+    }
+
     for (int i = 0; i < crewCount; i++)
     {
         Crew &crew = crewMembers[i];
@@ -86,6 +105,7 @@ void Registration::displayAllCrew() const
              << crew.assignedCallsign;
         cout << "\n------------------------";
     }
+    cout << '\n';
 }
 
 void Registration::displayHashStats() const
@@ -96,6 +116,18 @@ void Registration::displayHashStats() const
 Flight *Registration::getFirstFlight() const
 {
     return flights.getHead();
+}
+
+int Registration::getFlightCount() const
+{
+    return flights.getLength();
+}
+
+void Registration::clear()
+{
+    flights.clear();
+    flightIndex.clear();
+    crewCount = 0;
 }
 
 Registration::~Registration()

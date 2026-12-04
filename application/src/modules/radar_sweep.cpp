@@ -187,16 +187,18 @@ int RadarSweep::bfsFrom(
          currentLevel++) {
 
         std::cout << "Level " << currentLevel << ": ";
+        bool firstInLevel = true;
 
         for (int i = 0; i < total; i++) {
 
             if (level[i] == currentLevel) {
 
-                std::cout << graph.getSectorName(i);
-
-                if (i < total - 1) {
+                if (!firstInLevel) {
                     std::cout << " | ";
                 }
+
+                std::cout << graph.getSectorName(i);
+                firstInLevel = false;
             }
         }
 
@@ -386,19 +388,68 @@ bool RadarSweep::searchMissingFlight(
     std::cout << "Last known sector: "
               << lastKnownSector << '\n';
 
-    bool found = isReachable(
-        "Control Tower",
-        lastKnownSector
-    );
+    int source = findSector("Control Tower");
+    int destination = findSector(lastKnownSector);
+
+    if (source == -1 || destination == -1) {
+        std::cout << "\nMissing flight could not be located.\n";
+        std::cout << "Sector does not exist in airspace.\n";
+        return false;
+    }
+
+    int total = graph.getSectorCount();
+    bool* visited = new bool[total];
+    int* parent = new int[total];
+
+    for (int i = 0; i < total; i++) {
+        visited[i] = false;
+        parent[i] = -1;
+    }
+
+    IntQueue queue(total);
+    visited[source] = true;
+    queue.enqueue(source);
+
+    bool found = false;
+    int current;
+
+    while (queue.dequeue(current)) {
+        if (current == destination) {
+            found = true;
+            break;
+        }
+
+        for (int i = 0; i < total; i++) {
+            int weight = graph.getWeight(current, i);
+            if (weight != -1 && !visited[i]) {
+                visited[i] = true;
+                parent[i] = current;
+                queue.enqueue(i);
+            }
+        }
+    }
 
     if (found) {
+        int* rev = new int[total];
+        int len = 0;
+        int cur = destination;
+
+        while (cur != -1 && len < total) {
+            rev[len++] = cur;
+            if (cur == source)
+                break;
+            cur = parent[cur];
+        }
 
         std::cout << "\nMissing flight located!\n";
-
-        std::cout << "A BFS path exists from Control Tower "
-                  << "to the last known sector.\n";
-
-        std::cout << "Credibility reward: +20\n";
+        std::cout << "Path: ";
+        for (int i = len - 1; i >= 0; i--) {
+            std::cout << graph.getSectorName(rev[i]);
+            if (i > 0)
+                std::cout << " -> ";
+        }
+        std::cout << '\n';
+        delete[] rev;
     }
     else {
 
@@ -407,6 +458,9 @@ bool RadarSweep::searchMissingFlight(
         std::cout << "No path exists from Control Tower "
                   << "to the last known sector.\n";
     }
+
+    delete[] visited;
+    delete[] parent;
 
     return found;
 }

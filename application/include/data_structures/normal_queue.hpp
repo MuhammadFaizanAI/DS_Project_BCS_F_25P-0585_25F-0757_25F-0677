@@ -33,11 +33,22 @@ public:
         count = 0;
     }
 
+    Queue(const Queue&) = delete;
+    Queue& operator=(const Queue&) = delete;
+
     // Destructor: Memory leaks se bachne ke liye saaray nodes delete karna
     ~Queue() {
+        clear();
+    }
+
+    void clear() {
         while (!isEmpty()) {
-            dequeue();
+            QueueNode<T>* temp = frontPtr;
+            frontPtr = frontPtr->next;
+            delete temp;
         }
+        rearPtr = nullptr;
+        count = 0;
     }
 
     // Check karna ke queue khali hai ya nahi
@@ -68,7 +79,7 @@ public:
     T dequeue() {
         if (isEmpty()) {
             cout << "[Warning] Normal Queue is empty! Cannot dequeue." << endl;
-            return nullptr; // Pointer types ke liye safe return
+            return T(); // Safe default return
         }
 
         QueueNode<T>* temp = frontPtr;
@@ -87,7 +98,7 @@ public:
     // Front: Line ke pehle element ko sirf dekhna (nikalna nahi)
     T front() const {
         if (isEmpty()) {
-            return nullptr;
+            return T();
         }
         return frontPtr->data;
     }
@@ -103,12 +114,14 @@ public:
         QueueNode<T>* current = frontPtr;
         int position = 1;
         while (current != nullptr) {
-            cout << position << ". Callsign: " << current->data->callsign
-                << " | Type: " << current->data->aircraftType
-                << " | Runway: " << current->data->assignedRunway
-                << " | Arrival Tick: " << current->data->arrivalTick << endl;
+            if (current->data != nullptr) {
+                cout << position << ". Callsign: " << current->data->callsign
+                    << " | Type: " << current->data->aircraftType
+                    << " | Runway: " << current->data->assignedRunway
+                    << " | Arrival Tick: " << current->data->arrivalTick << endl;
+                position++;
+            }
             current = current->next;
-            position++;
         }
     }
 };

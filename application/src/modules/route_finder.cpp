@@ -162,14 +162,15 @@ bool RouteFinder::findFastestRoute(
     const std::string& destination,
     std::string* path,
     int& pathLength,
-    int& totalTravelTime
+    int& totalTravelTime,
+    int maxPathLength
 ) const {
 
     pathLength = 0;
     totalTravelTime = -1;
 
-    if (path == nullptr) {
-        std::cout << "Error: Path array is null.\n";
+    if (path == nullptr || maxPathLength <= 0) {
+        std::cout << "Error: Path array is null or invalid capacity.\n";
         return false;
     }
 
@@ -305,8 +306,8 @@ bool RouteFinder::findFastestRoute(
         current = parent[current];
     }
 
-    // Verify that reconstruction reached the source.
-    if (count == 0 || reversePath[count - 1] != sourceIndex) {
+    // Verify that reconstruction reached the source and fits output buffer.
+    if (count == 0 || reversePath[count - 1] != sourceIndex || count > maxPathLength) {
 
         delete[] reversePath;
         delete[] distance;
@@ -331,16 +332,34 @@ bool RouteFinder::findFastestRoute(
     totalTravelTime = distance[destinationIndex];
 
     // ======================================
-    // DISPLAY RESULT
+    // RELEASE DYNAMIC MEMORY
     // ======================================
+
+    delete[] reversePath;
+    delete[] distance;
+    delete[] parent;
+    delete[] visited;
+
+    return true;
+}
+
+void RouteFinder::printRoute(
+    const std::string* path,
+    int pathLength,
+    int totalTravelTime
+) const {
+    if (path == nullptr || pathLength <= 0) {
+        std::cout << "Error: No route to display.\n";
+        return;
+    }
 
     std::cout << "\nFastest Route Found\n";
     std::cout << "--------------------------------\n";
 
-    std::cout << "Source: " << source << '\n';
+    std::cout << "Source: " << path[0] << '\n';
 
     std::cout << "Destination: "
-              << destination << '\n';
+              << path[pathLength - 1] << '\n';
 
     std::cout << "Route: ";
 
@@ -355,19 +374,8 @@ bool RouteFinder::findFastestRoute(
 
     std::cout << "\nTotal Travel Time: "
               << totalTravelTime
-              << " seconds\n";
+              << " ticks\n";
 
     std::cout << "Total Hops: "
               << pathLength - 1 << '\n';
-
-    // ======================================
-    // RELEASE DYNAMIC MEMORY
-    // ======================================
-
-    delete[] reversePath;
-    delete[] distance;
-    delete[] parent;
-    delete[] visited;
-
-    return true;
 }

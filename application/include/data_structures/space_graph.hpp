@@ -209,6 +209,29 @@ public:
         delete[] adjacencyMatrix;
     }
 
+    // Clears all vertices and corridors for a fresh session.
+    void reset()
+    {
+        clearAdjacencyLists();
+
+        for (int i = 0; i < capacity; i++)
+        {
+            sectorNames[i].clear();
+            adjacencyHeads[i] = nullptr;
+            for (int j = 0; j < capacity; j++)
+            {
+                adjacencyMatrix[i][j] = -1;
+            }
+        }
+
+        sectorCount = 0;
+    }
+
+    bool hasSector(const std::string &name) const
+    {
+        return findSector(name) != -1;
+    }
+
     // Adds a new sector or runway and returns its index.
     int addSector(const std::string &name)
     {
@@ -340,6 +363,21 @@ public:
         return true;
     }
 
+    // Removes an active corridor incident to the given sector and reports it.
+    bool removeAnyCorridorFromSector(
+        const std::string &sector,
+        std::string &removedNeighbor,
+        int &removedWeight)
+    {
+        int index = findSector(sector);
+        if (index == -1 || adjacencyHeads[index] == nullptr)
+            return false;
+
+        removedNeighbor = sectorNames[adjacencyHeads[index]->destination];
+        removedWeight = adjacencyHeads[index]->weight;
+        return removeCorridor(sector, removedNeighbor);
+    }
+
     // Returns the weight between two sectors.
     // Returns -1 if either sector is missing or no corridor exists.
     int getWeight(
@@ -460,8 +498,7 @@ public:
     // Loads sectors and corridors from airspace.txt.
     //
     // Format:
-    // SECTOR|sector name
-    // CORRIDOR|from|to|weight
+    // From|To|WeightTicks
 
     bool loadFromFile(const std::string &filename)
     {
@@ -474,6 +511,8 @@ public:
             return false;
         }
 
+        reset();
+
         std::string line;
 
         // Skip the header.
@@ -485,6 +524,11 @@ public:
         {
 
             lineNumber++;
+
+            if (!line.empty() && line.back() == '\r')
+            {
+                line.pop_back();
+            }
 
             if (line.empty())
             {
@@ -500,6 +544,10 @@ public:
             std::getline(ss, from, '|');
             std::getline(ss, to, '|');
             std::getline(ss, weightText);
+            if (!weightText.empty() && weightText.back() == '\r')
+            {
+                weightText.pop_back();
+            }
 
             std::stringstream weightStream(weightText);
 

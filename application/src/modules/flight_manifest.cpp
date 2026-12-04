@@ -7,6 +7,11 @@ bool FlightManifest::insert(Flight* flight) {
     return flightTree.insert(flight);
 }
 
+// Removes a flight from the BST.
+bool FlightManifest::remove(const string& callsign) {
+    return flightTree.remove(callsign);
+}
+
 // Searches for a flight using its callsign.
 Flight* FlightManifest::search(const string& callsign) const {
     return flightTree.search(callsign);

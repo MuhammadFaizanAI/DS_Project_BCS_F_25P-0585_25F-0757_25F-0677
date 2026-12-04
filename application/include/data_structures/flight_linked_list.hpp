@@ -19,6 +19,9 @@ public:
         length = 0;
     }
 
+    FlightLinkedList(const FlightLinkedList&) = delete;
+    FlightLinkedList& operator=(const FlightLinkedList&) = delete;
+
     // Insert flight at the end
     void insertAtTail(Flight* data) {
         if (data == nullptr)
@@ -86,7 +89,7 @@ public:
         Flight* current = head;
 
         while (current != nullptr) {
-            if (current->fuelRemaining > 0)
+            if (current->status != "CRASHED" && current->fuelRemaining > 0)
                 current->fuelRemaining--;
 
             current = current->next;
@@ -95,14 +98,22 @@ public:
 
     // Display all flights
     void displayAllFlights() const {
+        if (head == nullptr) {
+            cout << "No registered flights.\n";
+            return;
+        }
+
         Flight* current = head;
 
         while (current != nullptr) {
             cout << "\nCallsign: " << current->callsign;
             cout << "\nAircraft: " << current->aircraftType;
             cout << "\nAirline: " << current->airline;
+            cout << "\nSector: " << current->currentSector;
+            cout << "\nRunway: " << current->assignedRunway;
             cout << "\nFuel: " << current->fuelRemaining;
             cout << "\nPriority: " << current->priorityLevel;
+            cout << "\nStatus: " << current->status;
             cout << "\n------------------------";
 
             current = current->next;
@@ -117,8 +128,7 @@ public:
         return head;
     }
 
-    // Destructor
-    ~FlightLinkedList() {
+    void clear() {
         Flight* current = head;
 
         while (current != nullptr) {
@@ -130,5 +140,10 @@ public:
         head = nullptr;
         tail = nullptr;
         length = 0;
+    }
+
+    // Destructor
+    ~FlightLinkedList() {
+        clear();
     }
 };

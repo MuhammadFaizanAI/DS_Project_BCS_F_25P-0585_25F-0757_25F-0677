@@ -35,10 +35,10 @@ private:
     {
         int hash = 0;
 
-        for (int i = 0; i < key.length(); i++)
-            hash = (hash * 31 + key[i]) % TABLE_SIZE;
+        for (size_t i = 0; i < key.length(); i++)
+            hash = (hash * 31 + static_cast<unsigned char>(key[i])) % TABLE_SIZE;
 
-        return static_cast<int>(hash);
+        return (hash % TABLE_SIZE + TABLE_SIZE) % TABLE_SIZE;
     }
 
 public:
@@ -51,7 +51,7 @@ public:
     bool insert(const string &callsign, Flight *flight)
     {
 
-        if (flight == nullptr || count == TABLE_SIZE)
+        if (flight == nullptr || callsign.empty() || count == TABLE_SIZE)
             return false;
 
         int index = hashFunction(callsign);
@@ -69,11 +69,13 @@ public:
                 return false;
             }
 
-            if (entry.flight == nullptr && !entry.deleted && deletedIndex == -1)
+            if (entry.flight == nullptr && !entry.deleted)
             {
-                entry.flight = flight;
-                entry.key = callsign;
-                entry.deleted = false;
+                int targetPos = (deletedIndex != -1) ? deletedIndex : position;
+                Entry &target = table[targetPos];
+                target.flight = flight;
+                target.key = callsign;
+                target.deleted = false;
                 count++;
 
                 longestProbeChain =
@@ -144,6 +146,7 @@ public:
             if (!entry.deleted && entry.key == callsign)
             {
                 entry.flight = nullptr;
+                entry.key.clear();
                 entry.deleted = true;
                 count--;
                 return true;
@@ -151,6 +154,19 @@ public:
         }
 
         return false;
+    }
+
+    void clear()
+    {
+        for (int i = 0; i < TABLE_SIZE; i++)
+        {
+            table[i].key.clear();
+            table[i].flight = nullptr;
+            table[i].deleted = false;
+        }
+        count = 0;
+        collisionCount = 0;
+        longestProbeChain = 0;
     }
 
     void displayStats() const
