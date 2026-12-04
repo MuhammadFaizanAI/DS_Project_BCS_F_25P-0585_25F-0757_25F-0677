@@ -1026,22 +1026,33 @@ void GameEngine::clearFlightForRunway()
     flight->assignedRunway = runway;
     flight->clearedForLanding = true;
     landing.removePendingFlight(flight);
-    if (flight->priorityLevel == 1)
-    {
-        flight->priorityLevel = 9;
-        flight->status = "ACTIVE";
-        flight->emergencyStartTick = -1;
-        landing.refreshEmergencyPriorities();
-        addCredibility(30);
-        emergenciesResolved++;
-        cout << "CRO: \"Hostile " << callsign << " cleared. Returning to normal flow.\"\n";
-        cout << "Credibility +30 -> " << credibility << '\n';
-    }
-    else
-    {
-        cout << "CRO: \"" << callsign << ", cleared for landing " << runway << ".\"\n";
-        cout << callsign << ": \"Wilco, cleared " << runway << ", " << callsign << ".\"\n";
-    }
+   if (flight->priorityLevel == 1)
+{
+    flight->priorityLevel = 9;
+    flight->status = "ACTIVE";
+    flight->emergencyStartTick = -1;
+    landing.refreshEmergencyPriorities();
+    addCredibility(30);
+    emergenciesResolved++;
+
+    cout << "CRO: \"Hostile " << callsign << " cleared. Returning to normal flow.\"\n";
+    cout << "Credibility +30 -> " << credibility << '\n';
+}
+else if (flight->priorityLevel == 5)
+{
+    flight->priorityLevel = 9;
+    flight->status = "ACTIVE";
+    flight->emergencyStartTick = -1;
+    landing.refreshEmergencyPriorities();
+    emergenciesResolved++;
+
+    cout << "CRO: \"" << callsign << ", fuel emergency acknowledged. Cleared for landing " << runway << ".\"\n";
+}
+else
+{
+    cout << "CRO: \"" << callsign << ", cleared for landing " << runway << ".\"\n";
+    cout << callsign << ": \"Wilco, cleared " << runway << ", " << callsign << ".\"\n";
+}
 }
 
 void GameEngine::rerouteFlight()
