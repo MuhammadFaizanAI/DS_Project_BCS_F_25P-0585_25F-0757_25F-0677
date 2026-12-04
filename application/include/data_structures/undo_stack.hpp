@@ -9,9 +9,15 @@ struct FlightState {
     int priorityLevel;
     std::string currentSector;
     std::string status;
+    int emergencyStartTick;
+    bool clearedForLanding;
+    bool rerouted;
 
     FlightState()
-        : priorityLevel(9) {}
+        : priorityLevel(9),
+          emergencyStartTick(-1),
+          clearedForLanding(false),
+          rerouted(false) {}
 };
 
 // One node of the snapshot stack

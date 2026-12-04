@@ -4,11 +4,11 @@
 ======================================
 
 Developed By:
-Team Name: Your Team Name
+Team Name: MayDay-404 Team
 
-Student 1: Your Name | Your Roll Number
-Student 2: Friend 1  | Roll Number
-Student 3: Friend 2  | Roll Number
+Student 1: Muhammad Faizan | 25P-0585
+Student 2: Muhammad Soban  | 25F-0757
+Student 3: Hassan Muaviya  | 25F-0677
 
 Course: CL2001 - Data Structures Lab
 Section: CS - 3 E/F

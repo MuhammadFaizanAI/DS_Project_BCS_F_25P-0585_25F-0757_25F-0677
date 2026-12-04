@@ -30,10 +30,35 @@ struct ScenarioEvent {
           arrivalTick(0) {}
 };
 
+struct LeaderboardEntry {
+    int rankId;
+    std::string commander;
+    std::string result;
+    int credibility;
+    int ticks;
+    int crashes;
+    int hijacks;
+    int breaches;
+    std::string date;
+
+    LeaderboardEntry()
+        : rankId(0),
+          credibility(0),
+          ticks(0),
+          crashes(0),
+          hijacks(0),
+          breaches(0) {}
+};
+
 class LeaderBoard {
 private:
     ScenarioEvent events[100];
     int eventCount;
+
+    static void trimCR(std::string& s);
+    static int dateSortKey(const std::string& ddmmyy);
+    static bool isHigherRanked(const LeaderboardEntry& a, const LeaderboardEntry& b);
+    void sortEntries(LeaderboardEntry* entries, int count) const;
 
 public:
     LeaderBoard();

@@ -23,6 +23,11 @@ struct Flight
     int arrivalTick;
     int priorityLevel;
 
+    // Simulation state tracking
+    int emergencyStartTick;
+    bool clearedForLanding;
+    bool rerouted;
+
     // Linked list connection
     Flight *next;
 
@@ -31,7 +36,10 @@ struct Flight
         passengerCount = 0;
         fuelRemaining = 0;
         arrivalTick = 0;
-        priorityLevel = 0;
+        priorityLevel = 9;
+        emergencyStartTick = -1;
+        clearedForLanding = false;
+        rerouted = false;
         next = nullptr;
     }
 };

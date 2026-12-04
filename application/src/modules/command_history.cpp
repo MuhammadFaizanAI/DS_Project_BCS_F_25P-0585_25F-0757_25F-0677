@@ -14,10 +14,16 @@ FlightState CommandHistory::captureState(
 
     FlightState state;
 
+    if (flight == nullptr)
+        return state;
+
     state.assignedRunway = flight->assignedRunway;
     state.priorityLevel = flight->priorityLevel;
     state.currentSector = flight->currentSector;
     state.status = flight->status;
+    state.emergencyStartTick = flight->emergencyStartTick;
+    state.clearedForLanding = flight->clearedForLanding;
+    state.rerouted = flight->rerouted;
 
     return state;
 }
@@ -33,6 +39,9 @@ void CommandHistory::restoreState(
     flight->priorityLevel = state.priorityLevel;
     flight->currentSector = state.currentSector;
     flight->status = state.status;
+    flight->emergencyStartTick = state.emergencyStartTick;
+    flight->clearedForLanding = state.clearedForLanding;
+    flight->rerouted = state.rerouted;
 }
 
 
@@ -178,4 +187,10 @@ void CommandHistory::displayHistory(int count) const {
 void CommandHistory::displayLastCommand() const {
 
     history.displayLastCommand();
+}
+
+void CommandHistory::clear() {
+    history.clear();
+    undoStack.clear();
+    redoStack.clear();
 }

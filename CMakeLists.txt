@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.20)
 
 project(MayDay404 LANGUAGES CXX)
@@ -17,6 +18,11 @@ add_executable(MayDay404 ${APP_SOURCES})
 # Include application headers
 target_include_directories(MayDay404 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/application/include"
+)
+
+# Define the absolute path to application data
+target_compile_definitions(MayDay404 PRIVATE
+    MAYDAY_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/application/data"
 )
 
 # Copy data files beside the executable

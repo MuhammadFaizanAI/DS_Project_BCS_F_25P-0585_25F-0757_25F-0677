@@ -26,3 +26,8 @@ Thumbs.db
 *.tmp 
 *.log 
 
+test_output.txt
+
+# Generated test outputs
+test_output.txt
+test_output*.txt

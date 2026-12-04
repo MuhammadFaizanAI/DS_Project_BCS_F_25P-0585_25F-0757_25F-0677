@@ -198,6 +198,9 @@ public:
         root = nullptr;
     }
 
+    BSTflight(const BSTflight &) = delete;
+    BSTflight &operator=(const BSTflight &) = delete;
+
     // Automatically releases all BST nodes.
     ~BSTflight()
     {
