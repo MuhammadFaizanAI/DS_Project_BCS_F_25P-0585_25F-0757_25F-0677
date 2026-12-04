@@ -1,7 +1,9 @@
-Tick|EventType|Target
-5|Hijack|BB-876
-9|Cyber|Syntax Sector (West)
-12|Fuel|BB-437
-18|Missing|PK404
-25|War|NA-640
-25|War|NA-429
+Tick|Type|Target|AircraftType|Airline|Origin|Destination|Passengers|Fuel|CurrentSector|AssignedRunway|Priority|ArrivalTick
+5|HIJACK|BB-876
+9|CYBER|Syntax Sector (West)
+12|FUEL|BB-437
+18|MISSING|Air Segment (North)
+20|SPAWN|NA-640|Boeing 737|NorthAir|Metro|Hakuna|140|18|Air Segment (North)|Runway 04 (East)|1|20
+21|SPAWN|NA-429|Airbus A320|NorthAir|BitLand|NeverLand|130|18|Cache Fly (East)|Runway 09 (North)|1|21
+25|WAR|NA-640
+25|WAR|NA-429

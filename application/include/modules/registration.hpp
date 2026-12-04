@@ -35,5 +35,7 @@ public:
     void addCrew(const Crew& crew);
     void displayAllCrew() const;
 
+    Flight* getFirstFlight() const;
+
     void displayHashStats() const;
 };
