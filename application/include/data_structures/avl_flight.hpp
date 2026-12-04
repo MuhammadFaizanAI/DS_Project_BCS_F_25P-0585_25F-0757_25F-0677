@@ -341,7 +341,7 @@ public:
         }
 
         std::cout << "\nAVL Flight Manifest (Alphabetical Order)\n";
-        std::cout << "----------------------------------------\n";
+        std::cout << "----------------------------------------"<<endl; 
 
         inorder(root);
     }
