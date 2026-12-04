@@ -1,9 +1,16 @@
+
 #include "../../include/modules/emergency_landing.hpp"
 
-EmergencyLanding::EmergencyLanding() : emergencyHeap(100) {}
+EmergencyLanding::EmergencyLanding() : emergencyHeap(1000) {}
 
-// Normal Queue operations
+// --------------------------------------------------
+// NORMAL QUEUE OPERATIONS
+// --------------------------------------------------
+
 void EmergencyLanding::enqueueNormal(Flight* f) {
+    if (f == nullptr)
+        return;
+
     normalQueue.enqueue(f);
 }
 
@@ -23,18 +30,30 @@ void EmergencyLanding::displayNormalQueue() const {
     normalQueue.display();
 }
 
-// Emergency Min-Heap operations
+// --------------------------------------------------
+// EMERGENCY HEAP OPERATIONS
+// --------------------------------------------------
+
 void EmergencyLanding::insertEmergency(Flight* f) {
+    if (f == nullptr)
+        return;
+
     HeapNode node(f);
     emergencyHeap.insert(node);
 }
 
 Flight* EmergencyLanding::extractMin() {
+    if (emergencyHeap.isEmpty())
+        return nullptr;
+
     HeapNode minNode = emergencyHeap.extractMin();
     return minNode.flight;
 }
 
 Flight* EmergencyLanding::peekMin() const {
+    if (emergencyHeap.isEmpty())
+        return nullptr;
+
     HeapNode minNode = emergencyHeap.peekMin();
     return minNode.flight;
 }
@@ -47,31 +66,60 @@ void EmergencyLanding::displayHeap() const {
     emergencyHeap.display();
 }
 
-// Process next landing: normal queue first, otherwise highest-priority emergency
-Flight* EmergencyLanding::processNextLanding() {
-    if (!normalQueue.isEmpty()) {
-        return normalQueue.dequeue();
-    }
-    if (!emergencyHeap.isEmpty()) {
-        return extractMin();
-    }
-    return nullptr;
-}
-
+// --------------------------------------------------
+// REFRESH PRIORITIES AND MOVE FLIGHTS
+// --------------------------------------------------
 
 void EmergencyLanding::refreshEmergencyPriorities() {
 
-    Flight* flights[1000];
+    Flight* allFlights[1000];
     int count = 0;
 
+    // First, extract all emergency flights.
     while (!emergencyHeap.isEmpty() && count < 1000) {
+
         Flight* flight = extractMin();
 
         if (flight != nullptr)
-            flights[count++] = flight;
+            allFlights[count++] = flight;
     }
 
-    for (int i = 0; i < count; i++) {
-        insertEmergency(flights[i]);
+    // Then, extract all normal flights.
+    while (!normalQueue.isEmpty() && count < 1000) {
+
+        Flight* flight = normalQueue.dequeue();
+
+        if (flight != nullptr)
+            allFlights[count++] = flight;
     }
+
+    // Reinsert every flight according to its CURRENT priority.
+    for (int i = 0; i < count; i++) {
+
+        if (allFlights[i]->priorityLevel == 9) {
+            enqueueNormal(allFlights[i]);
+        }
+        else {
+            insertEmergency(allFlights[i]);
+        }
+    }
+}
+
+// --------------------------------------------------
+// PROCESS NEXT LANDING
+// --------------------------------------------------
+
+Flight* EmergencyLanding::processNextLanding() {
+
+    // Emergency flights always get dispatch priority.
+    if (!emergencyHeap.isEmpty()) {
+        return extractMin();
+    }
+
+    // Process normal flights only when no emergency exists.
+    if (!normalQueue.isEmpty()) {
+        return normalQueue.dequeue();
+    }
+
+    return nullptr;
 }
