@@ -70,13 +70,22 @@ void EmergencyLanding::displayHeap() const {
 // REFRESH PRIORITIES AND MOVE FLIGHTS
 // --------------------------------------------------
 
+
 void EmergencyLanding::refreshEmergencyPriorities() {
 
-    Flight* allFlights[1000];
+    // Calculate the total number of flights in both structures.
+    int totalFlights = emergencyHeap.size() + normalQueue.size();
+
+    if (totalFlights == 0)
+        return;
+
+    // Allocate enough memory for every pending flight.
+    Flight** allFlights = new Flight*[totalFlights];
+
     int count = 0;
 
-    // First, extract all emergency flights.
-    while (!emergencyHeap.isEmpty() && count < 1000) {
+    // Extract all emergency flights.
+    while (!emergencyHeap.isEmpty()) {
 
         Flight* flight = extractMin();
 
@@ -84,16 +93,16 @@ void EmergencyLanding::refreshEmergencyPriorities() {
             allFlights[count++] = flight;
     }
 
-    // Then, extract all normal flights.
-    while (!normalQueue.isEmpty() && count < 1000) {
+    // Extract all normal flights.
+    while (!normalQueue.isEmpty()) {
 
-        Flight* flight = normalQueue.dequeue();
+        Flight* flight = dequeueNormal();
 
         if (flight != nullptr)
             allFlights[count++] = flight;
     }
 
-    // Reinsert every flight according to its CURRENT priority.
+    // Reinsert according to the latest priority.
     for (int i = 0; i < count; i++) {
 
         if (allFlights[i]->priorityLevel == 9) {
@@ -103,7 +112,11 @@ void EmergencyLanding::refreshEmergencyPriorities() {
             insertEmergency(allFlights[i]);
         }
     }
+
+    // Release temporary array.
+    delete[] allFlights;
 }
+
 
 // --------------------------------------------------
 // PROCESS NEXT LANDING
