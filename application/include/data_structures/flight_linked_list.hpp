@@ -4,6 +4,7 @@
 #include "../models/flight.hpp"
 #include <iostream>
 #include <string>
+using namespace std;
 
 class FlightLinkedList {
 private:
@@ -12,8 +13,11 @@ private:
     int length;
 
 public:
-    FlightLinkedList()
-        : head(nullptr), tail(nullptr), length(0) {}
+    FlightLinkedList(){
+        head = nullptr;
+        tail = nullptr;
+        length = 0;
+    }
 
     // Insert flight at the end
     void insertAtTail(Flight* data) {
@@ -35,7 +39,7 @@ public:
     }
 
     // Find flight by callsign
-    Flight* findFlight(const std::string& callsign) {
+    Flight* findFlight(const string& callsign) {
         Flight* current = head;
 
         while (current != nullptr) {
@@ -49,7 +53,7 @@ public:
     }
 
     // Remove flight by callsign
-    Flight* removeFlight(const std::string& callsign) {
+    Flight* removeFlight(const string& callsign) {
         Flight* current = head;
         Flight* previous = nullptr;
 
@@ -94,12 +98,12 @@ public:
         Flight* current = head;
 
         while (current != nullptr) {
-            std::cout << "\nCallsign: " << current->callsign;
-            std::cout << "\nAircraft: " << current->aircraftType;
-            std::cout << "\nAirline: " << current->airline;
-            std::cout << "\nFuel: " << current->fuelRemaining;
-            std::cout << "\nPriority: " << current->priorityLevel;
-            std::cout << "\n------------------------";
+            cout << "\nCallsign: " << current->callsign;
+            cout << "\nAircraft: " << current->aircraftType;
+            cout << "\nAirline: " << current->airline;
+            cout << "\nFuel: " << current->fuelRemaining;
+            cout << "\nPriority: " << current->priorityLevel;
+            cout << "\n------------------------";
 
             current = current->next;
         }

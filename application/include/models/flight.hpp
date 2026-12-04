@@ -2,34 +2,36 @@
 #pragma once
 
 #include <string>
+using namespace std;
 
-struct Flight {
+struct Flight
+{
     // Flight information
-    std::string callsign;
-    std::string aircraftType;
-    std::string airline;
-    std::string origin;
-    std::string destination;
-
+    string callsign;
+    string aircraftType;
+    string airline;
+    string origin;
+    string destination;
 
     int passengerCount;
     int fuelRemaining;
 
-    std::string currentSector;
-    std::string assignedRunway;
-    std::string status;
+    string currentSector;
+    string assignedRunway;
+    string status;
 
     int arrivalTick;
     int priorityLevel;
 
     // Linked list connection
-    Flight* next;
+    Flight *next;
 
     Flight()
-        : passengerCount(0),
-          fuelRemaining(0),
-          arrivalTick(0),
-          priorityLevel(9),
-          next(nullptr) {}
+    {
+        passengerCount = 0;
+        fuelRemaining = 0;
+        arrivalTick = 0;
+        priorityLevel = 0;
+        next = nullptr;
+    }
 };
-
