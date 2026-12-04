@@ -14,7 +14,8 @@ public:
 
     // Inserts a flight into the AVL index.
     bool insert(Flight* flight);
-
+// Removes a flight from the AVL index by callsign.
+    bool remove(const std::string& callsign);
     // Searches for a flight by callsign.
     Flight* search(const std::string& callsign) const;
 

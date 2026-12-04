@@ -207,6 +207,85 @@ private:
         delete node;
     }
 
+    // Finds the node with the smallest callsign in a subtree.
+    AVLNode* findMin(AVLNode* node) const {
+        if (node == nullptr) {
+            return nullptr;
+        }
+        while (node->left != nullptr) {
+            node = node->left;
+        }
+        return node;
+    }
+
+    // Recursively removes a node by callsign and re-balances the AVL tree.
+    AVLNode* removeNode(AVLNode* node, const std::string& callsign) {
+        if (node == nullptr) {
+            return nullptr;
+        }
+
+        if (callsign < node->flight->callsign) {
+            node->left = removeNode(node->left, callsign);
+        }
+        else if (callsign > node->flight->callsign) {
+            node->right = removeNode(node->right, callsign);
+        }
+        else {
+            // Case 1: No children
+            if (node->left == nullptr && node->right == nullptr) {
+                delete node;
+                return nullptr;
+            }
+
+            // Case 2: Only right child
+            if (node->left == nullptr) {
+                AVLNode* temp = node->right;
+                delete node;
+                return temp;
+            }
+
+            // Case 2: Only left child
+            if (node->right == nullptr) {
+                AVLNode* temp = node->left;
+                delete node;
+                return temp;
+            }
+
+            // Case 3: Two children
+            AVLNode* successor = findMin(node->right);
+            node->flight = successor->flight;
+            node->right = removeNode(node->right, successor->flight->callsign);
+        }
+
+        // Update height after deletion
+        updateHeight(node);
+
+        // Check balance factor and re-balance
+        int balance = getBalanceFactor(node);
+
+        // Left-Left case
+        if (balance > 1 && getBalanceFactor(node->left) >= 0) {
+            return rotateRight(node);
+        }
+
+        // Left-Right case
+        if (balance > 1 && getBalanceFactor(node->left) < 0) {
+            return rotateLeftRight(node);
+        }
+
+        // Right-Right case
+        if (balance < -1 && getBalanceFactor(node->right) <= 0) {
+            return rotateLeft(node);
+        }
+
+        // Right-Left case
+        if (balance < -1 && getBalanceFactor(node->right) > 0) {
+            return rotateRightLeft(node);
+        }
+
+        return node;
+    }
+
 public:
 
     // Initializes an empty AVL tree.
@@ -236,6 +315,15 @@ public:
 
         root = insertNode(root, flight);
 
+        return true;
+    }
+    // Removes a flight from the AVL tree by callsign.
+    bool remove(const std::string& callsign) {
+        if (search(callsign) == nullptr) {
+            return false;
+        }
+
+        root = removeNode(root, callsign);
         return true;
     }
 
