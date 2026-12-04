@@ -197,6 +197,10 @@ bool EmergencyLanding::removePendingFlight(Flight* target)
     return removed;
 }
 
+// --------------------------------------------------
+// COUNTS AND CLEAR
+// --------------------------------------------------
+
 int EmergencyLanding::getEmergencyCount() const
 {
     return emergencyHeap.size();
@@ -219,13 +223,13 @@ void EmergencyLanding::clear()
 
 Flight* EmergencyLanding::processNextLanding()
 {
-    // Emergency flights have priority.
-    if (!emergencyHeap.isEmpty())
-        return extractMin();
-
-    // Process normal flights if no emergency exists.
+    // Process normal flights first.
     if (!normalQueue.isEmpty())
         return dequeueNormal();
+
+    // Process emergency flights if normal queue is empty.
+    if (!emergencyHeap.isEmpty())
+        return extractMin();
 
     return nullptr;
 }

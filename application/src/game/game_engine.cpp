@@ -421,8 +421,10 @@ void GameEngine::processScenarioEvents()
             flight->arrivalTick = event.arrivalTick;
             flight->status = "ACTIVE";
 
-            if (flight->priorityLevel != 9)
-                flight->emergencyStartTick = currentTick;
+           if (flight->priorityLevel != 9 && flight->priorityLevel != 1)
+                {
+                    flight->emergencyStartTick = currentTick;
+                }
 
             if (!registry.addFlight(flight))
             {
@@ -957,6 +959,7 @@ void GameEngine::addEmergencyArrival()
     cout << "Emergency arrival " << callsign << " added.\n";
 }
 
+
 void GameEngine::processLanding()
 {
     Flight* flight = landing.processNextLanding();
@@ -967,12 +970,22 @@ void GameEngine::processLanding()
         return;
     }
 
-    cout << "\nProcessing landing for " << flight->callsign << '\n';
-    cout << "Assigned runway: " << flight->assignedRunway << '\n';
+    if (flight->status == "CRASHED")
+    {
+        cout << "[ATC Error] This flight has already crashed.\n";
+        return;
+    }
+
+    flight->clearedForLanding = true;
 
     history.logCommand("Process Next Landing", flight->callsign);
-    landFlightSafely(flight);
+
+    cout << "\nFlight dispatched: " << flight->callsign << '\n';
+    cout << "Assigned runway: " << flight->assignedRunway << '\n';
+    cout << "Flight cleared for landing.\n";
+    cout << "The aircraft will move along its route during the next tick.\n";
 }
+
 
 void GameEngine::clearFlightForRunway()
 {
@@ -1012,7 +1025,7 @@ void GameEngine::clearFlightForRunway()
 
     flight->assignedRunway = runway;
     flight->clearedForLanding = true;
-
+    landing.removePendingFlight(flight);
     if (flight->priorityLevel == 1)
     {
         flight->priorityLevel = 9;
@@ -1070,6 +1083,7 @@ void GameEngine::rerouteFlight()
     flight->assignedRunway = runway;
     flight->rerouted = true;
     flight->clearedForLanding = true;
+    landing.removePendingFlight(flight);
 
     if (flight->priorityLevel == 7)
     {
