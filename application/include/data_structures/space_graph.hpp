@@ -279,6 +279,67 @@ public:
         return true;
     }
 
+    bool removeCorridor(
+        const std::string &from,
+        const std::string &to)
+    {
+        int fromIndex = findSector(from);
+        int toIndex = findSector(to);
+
+        if (fromIndex == -1 || toIndex == -1)
+            return false;
+
+        if (adjacencyMatrix[fromIndex][toIndex] == -1)
+            return false;
+
+        // Remove from the first adjacency list.
+        GraphNode *current = adjacencyHeads[fromIndex];
+        GraphNode *previous = nullptr;
+
+        while (current != nullptr)
+        {
+            if (current->destination == toIndex)
+            {
+                if (previous == nullptr)
+                    adjacencyHeads[fromIndex] = current->next;
+                else
+                    previous->next = current->next;
+
+                delete current;
+                break;
+            }
+
+            previous = current;
+            current = current->next;
+        }
+
+        // Remove the reverse connection.
+        current = adjacencyHeads[toIndex];
+        previous = nullptr;
+
+        while (current != nullptr)
+        {
+            if (current->destination == fromIndex)
+            {
+                if (previous == nullptr)
+                    adjacencyHeads[toIndex] = current->next;
+                else
+                    previous->next = current->next;
+
+                delete current;
+                break;
+            }
+
+            previous = current;
+            current = current->next;
+        }
+
+        adjacencyMatrix[fromIndex][toIndex] = -1;
+        adjacencyMatrix[toIndex][fromIndex] = -1;
+
+        return true;
+    }
+
     // Returns the weight between two sectors.
     // Returns -1 if either sector is missing or no corridor exists.
     int getWeight(

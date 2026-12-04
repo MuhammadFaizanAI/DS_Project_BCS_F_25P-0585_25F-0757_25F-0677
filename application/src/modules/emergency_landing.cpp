@@ -57,3 +57,21 @@ Flight* EmergencyLanding::processNextLanding() {
     }
     return nullptr;
 }
+
+
+void EmergencyLanding::refreshEmergencyPriorities() {
+
+    Flight* flights[1000];
+    int count = 0;
+
+    while (!emergencyHeap.isEmpty() && count < 1000) {
+        Flight* flight = extractMin();
+
+        if (flight != nullptr)
+            flights[count++] = flight;
+    }
+
+    for (int i = 0; i < count; i++) {
+        insertEmergency(flights[i]);
+    }
+}

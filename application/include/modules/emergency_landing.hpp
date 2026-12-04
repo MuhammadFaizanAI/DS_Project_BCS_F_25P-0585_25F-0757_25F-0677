@@ -25,6 +25,8 @@ public:
     bool isEmptyHeap() const;
     void displayHeap() const;
 
+    void refreshEmergencyPriorities();
+
     // Main dispatch decision function
     Flight* processNextLanding();
 };
